@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2731%27 fill=%27%237a5bd6%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2734%27 font-family=%27Arial,sans-serif%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27white%27%3E%D7%90%3C/text%3E%3C/svg%3E">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחשבון תאריכים עבריים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:#f6f3fe;--page:light-dark(#f6f3fe,#0d0c1a);--card:#fff;--card:light-dark(#ffffff,#15132a);--ink:#14110f;--ink:light-dark(#14110f,#eceef6);--muted:#5d6470;--muted:light-dark(#5d6470,#9aa1b2);--line:#e3e5ea;--line:light-dark(#e3e5ea,#252838);--accent:#7a5bd6;--accent:light-dark(#7a5bd6,#b9a6f7);--accent-soft:#f1ecfd;--accent-soft:light-dark(#f1ecfd,#2a2150);--hd:#c9b8f5;--hd:light-dark(#c9b8f5,#3a2d66);--hdink:#22163f;--hdink:light-dark(#22163f,#f3eeff);--warn:#8a5a00;--warn:light-dark(#8a5a00,#f0c060);--warn-soft:#fff6e0;--warn-soft:light-dark(#fff6e0,#2a2310)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;direction:rtl;text-align:right;overflow-x:clip}
+h1{font-family:"Frank Ruhl Libre",Georgia,serif;font-size:clamp(30px,4.5vw,44px);line-height:1.1;margin:0}
+header.top{background:var(--hd);color:var(--hdink);padding:26px 0 22px}
+header.top p{margin:6px 0 0;opacity:.85}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+main{padding:22px 0 48px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;min-height:44px;padding:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input[type=date],select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer;user-select:none}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.entered{background:var(--accent-soft);border-radius:10px;padding:12px 14px;margin-top:14px}
+.entered b{font-size:20px}
+.err{color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:8px 12px;margin-top:12px}
+.res{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:46px;height:46px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.card h2{font-size:15px;color:var(--muted);font-weight:600;margin:0 0 2px}
+.heb{font-family:"Frank Ruhl Libre",Georgia,serif;font-size:24px;font-weight:700}
+.greg{font-size:16px}
+.eve{font-size:13px;color:var(--muted)}
+.card.none .heb{color:var(--warn);font-size:19px;font-family:inherit}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hidden{display:none}
+@media print{.tabs,.actions,.chk,.inputs{display:none}body,header.top{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>מחשבון תאריכים עבריים</h1>
+<p>מכניסים תאריך, והמחשבון מראה את היום ה־30, את היום ה־31 ואת אותו תאריך בחודש העברי הבא.</p>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+  <div class="tabs">
+    <button class="tab on" id="tabG" type="button">לפי תאריך לועזי</button>
+    <button class="tab" id="tabH" type="button">לפי תאריך עברי</button>
+  </div>
+  <div class="inputs">
+    <div id="modeG">
+      <div class="row">
+        <label class="f">תאריך
+          <input type="date" id="gdate">
+        </label>
+        <button class="btn" type="button" id="today">היום</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="sunset"> אחרי השקיעה (עובר ליום העברי הבא)</label>
+    </div>
+    <div id="modeH" class="hidden">
+      <div class="row">
+        <label class="f">יום <select id="hday"></select></label>
+        <label class="f">חודש <select id="hmonth"></select></label>
+        <label class="f">שנה <select id="hyear"></select></label>
+      </div>
+    </div>
+  </div>
+  <div id="entered" class="entered"></div>
+  <div id="err" class="err hidden"></div>
+</section>
+
+<section class="res" id="results"></section>
+
+<div class="actions" id="actions">
+  <button class="btn primary" type="button" id="ics">הוספה ליומן (קובץ ליומן)</button>
+  <button class="btn" type="button" id="print">הדפסה</button>
+</div>
+</main>
+<script>
+const EPOCH=-1373427;
+function hLeap(y){return (7*y+1)%19<7;}
+function hLastMonth(y){return hLeap(y)?13:12;}
+function hElapsed(y){const m=Math.floor((235*y-234)/19);const p=12084+13753*m;const d=29*m+Math.floor(p/25920);return (3*(d+1))%7<3?d+1:d;}
+function hDelay(y){const a=hElapsed(y-1),b=hElapsed(y),c=hElapsed(y+1);if(c-b===356)return 2;if(b-a===382)return 1;return 0;}
+function hNewYear(y){return EPOCH+hElapsed(y)+hDelay(y);}
+function hYearDays(y){return hNewYear(y+1)-hNewYear(y);}
+function hMonthLen(m,y){
+  if(m===2||m===4||m===6||m===10||m===13)return 29;
+  if(m===12&&!hLeap(y))return 29;
+  if(m===8&&hYearDays(y)%10!==5)return 29;
+  if(m===9&&hYearDays(y)%10===3)return 29;
+  return 30;}
+function hToFixed(y,m,d){let r=hNewYear(y)+d-1;
+  if(m<7){for(let i=7;i<=hLastMonth(y);i++)r+=hMonthLen(i,y);for(let i=1;i<m;i++)r+=hMonthLen(i,y);}
+  else{for(let i=7;i<m;i++)r+=hMonthLen(i,y);}
+  return r;}
+function hFromFixed(f){let y=Math.floor((f-EPOCH)/(35975351/98496))+1;
+  while(hNewYear(y)>f)y--; while(hNewYear(y+1)<=f)y++;
+  let m=f<hToFixed(y,1,1)?7:1;
+  while(f>hToFixed(y,m,hMonthLen(m,y)))m++;
+  return {y:y,m:m,d:f-hToFixed(y,m,1)+1};}
+function hNextMonth(y,m){if(m===6)return {y:y+1,m:7};if(m===12)return {y:y,m:hLeap(y)?13:1};if(m===13)return {y:y,m:1};return {y:y,m:m+1};}
+function hMonthsOfYear(y){const a=[7,8,9,10,11,12];if(hLeap(y))a.push(13);return a.concat([1,2,3,4,5,6]);}
+const H_MONTHS={1:'ניסן',2:'אייר',3:'סיון',4:'תמוז',5:'אב',6:'אלול',7:'תשרי',8:'חשון',9:'כסלו',10:'טבת',11:'שבט',12:'אדר',13:'אדר ב׳'};
+function hMonthName(m,y){if(m===12&&hLeap(y))return 'אדר א׳';return H_MONTHS[m];}
+function gem(n){const o=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],t=['','י','כ','ל','מ','נ','ס','ע','פ','צ'],h=['','ק','ר','ש','ת','תק','תר','תש','תת','תתק'];
+  let s=h[Math.floor(n/100)];const r=n%100;
+  if(r===15)s+='טו';else if(r===16)s+='טז';else s+=t[Math.floor(r/10)]+o[r%10];
+  if(s.length===1)return s+'׳';return s.slice(0,-1)+'״'+s.slice(-1);}
+function hFormat(h){return gem(h.d)+' '+hMonthName(h.m,h.y)+' '+gem(h.y%1000);}
+function gToFixed(y,m,d){return Math.round(Date.UTC(y,m-1,d)/86400000)+719163;}
+function gFromFixed(f){const dt=new Date((f-719163)*86400000);return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};}
+function pad(n){return (n<10?'0':'')+n;}
+function gFormat(f){const g=gFromFixed(f);return pad(g.d)+'.'+pad(g.m)+'.'+g.y;}
+const WEEKDAYS=['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'];
+function weekday(f){return WEEKDAYS[((f%7)+7)%7];}
+if(false)module.exports={hLeap,hMonthLen,hToFixed,hFromFixed,hNextMonth,hMonthName,gem,hFormat,gToFixed,gFromFixed,gFormat,weekday,hMonthsOfYear};
+
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var mode='G', current=null;
+
+  function todayFixed(){var n=new Date();return gToFixed(n.getFullYear(),n.getMonth()+1,n.getDate());}
+  function setGInput(f){var g=gFromFixed(f);$('gdate').value=g.y+'-'+pad(g.m)+'-'+pad(g.d);}
+
+  function fillYears(sel){var s=$('hyear');s.innerHTML='';for(var y=5760;y<=5850;y++){var o=document.createElement('option');o.value=y;o.textContent=gem(y%1000)+' ('+y+')';s.appendChild(o);}s.value=sel;}
+  function fillMonths(y,sel){var s=$('hmonth');s.innerHTML='';hMonthsOfYear(y).forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=hMonthName(m,y);s.appendChild(o);});
+    if(sel===13&&!hLeap(y))sel=12;s.value=sel;}
+  function fillDays(sel){var s=$('hday');if(!s.options.length){for(var d=1;d<=30;d++){var o=document.createElement('option');o.value=d;o.textContent=gem(d);s.appendChild(o);}}s.value=sel;}
+  function setHInputs(h){fillYears(h.y);fillMonths(h.y,h.m);fillDays(h.d);}
+
+  function dayBlock(f){return weekday(f)+', '+gFormat(f);}
+
+  function card(n,title,f,noneText){
+    var el=document.createElement('div');el.className='card'+(f===null?' none':'');
+    var html='<div class="num">'+n+'</div><div><h2>'+title+'</h2>';
+    if(f===null){html+='<div class="heb">'+noneText+'</div>';}
+    else{html+='<div class="heb">'+hFormat(hFromFixed(f))+'</div><div class="greg">'+dayBlock(f)+'</div><div class="eve">מתחיל בערב של '+weekday(f-1)+', '+gFormat(f-1)+'</div>';}
+    el.innerHTML=html+'</div>';return el;}
+
+  function compute(){
+    var f=null;$('err').classList.add('hidden');
+    if(mode==='G'){
+      var v=$('gdate').value;if(!v){show(null);return;}
+      var p=v.split('-');f=gToFixed(+p[0],+p[1],+p[2])+($('sunset').checked?1:0);
+      setHInputs(hFromFixed(f));
+    }else{
+      var y=+$('hyear').value,m=+$('hmonth').value,d=+$('hday').value,len=hMonthLen(m,y);
+      if(d>len){$('err').textContent='בחודש '+hMonthName(m,y)+' '+gem(y%1000)+' יש רק '+len+' ימים.';$('err').classList.remove('hidden');show(null);return;}
+      f=hToFixed(y,m,d);setGInput(f);$('sunset').checked=false;
+    }
+    show(f);
+  }
+
+  function show(f){
+    var r=$('results');r.innerHTML='';current=null;
+    if(f===null){$('entered').innerHTML='';$('actions').classList.add('hidden');return;}
+    var h=hFromFixed(f);
+    var ent='התאריך שהוזן: <b>'+hFormat(h)+'</b><br>';
+    if(mode==='G'&&$('sunset').checked)ent+=dayBlock(f-1)+', אחרי השקיעה';else ent+=dayBlock(f);
+    $('entered').innerHTML=ent;
+    var nm=hNextMonth(h.y,h.m),same=null,noneText='';
+    if(h.d<=hMonthLen(nm.m,nm.y))same=hToFixed(nm.y,nm.m,h.d);
+    else noneText='אין '+gem(h.d)+' בחודש '+hMonthName(nm.m,nm.y)+' '+gem(nm.y%1000)+' (בחודש הזה יש רק 29 ימים)';
+    r.appendChild(card('30','היום ה־30',f+29));
+    r.appendChild(card('31','היום ה־31',f+30));
+    r.appendChild(card('⟲','אותו תאריך בחודש הבא',same,noneText));
+    current={f:f,items:[{t:'היום ה־30',f:f+29},{t:'היום ה־31',f:f+30}].concat(same!==null?[{t:'אותו תאריך בחודש הבא',f:same}]:[])};
+    $('actions').classList.remove('hidden');
+  }
+
+  function ics(){
+    if(!current)return;
+    var stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+    var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//hebrew-date-calc//HE','CALSCALE:GREGORIAN'];
+    current.items.forEach(function(it,i){
+      var g=gFromFixed(it.f),g2=gFromFixed(it.f+1);
+      L.push('BEGIN:VEVENT','UID:hdc-'+current.f+'-'+i+'-'+Math.random().toString(36).slice(2)+'@local','DTSTAMP:'+stamp,
+        'DTSTART;VALUE=DATE:'+g.y+pad(g.m)+pad(g.d),'DTEND;VALUE=DATE:'+g2.y+pad(g2.m)+pad(g2.d),
+        'SUMMARY:'+it.t+' - '+hFormat(hFromFixed(it.f)),'END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    var blob=new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hebrew-dates.ics';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+  }
+
+  function setMode(m){mode=m;$('tabG').classList.toggle('on',m==='G');$('tabH').classList.toggle('on',m==='H');
+    $('modeG').classList.toggle('hidden',m!=='G');$('modeH').classList.toggle('hidden',m!=='H');compute();}
+
+  $('tabG').onclick=function(){setMode('G');};
+  $('tabH').onclick=function(){setMode('H');};
+  $('gdate').onchange=compute;$('gdate').oninput=compute;$('sunset').onchange=compute;
+  $('today').onclick=function(){setGInput(todayFixed());$('sunset').checked=false;compute();};
+  $('hyear').onchange=function(){fillMonths(+$('hyear').value,+$('hmonth').value);compute();};
+  $('hmonth').onchange=compute;$('hday').onchange=compute;
+  $('ics').onclick=ics;$('print').onclick=function(){window.print();};
+
+  setGInput(todayFixed());compute();
+})();
+</script>
+</body>
+</html>
