@@ -1,0 +1,8 @@
+רכיבים חיצוניים בתוכנה (Third-party components)
+
+MuPDF WASM 1.28.6 — Artifex Software, Inc. — GNU AGPL v3 or later. Source: https://github.com/ArtifexSoftware/mupdf.js
+tesseract-wasm 0.11.0 — Robert Knight — BSD-2-Clause. Source: https://github.com/robertknight/tesseract-wasm
+Tesseract OCR engine — Apache License 2.0. Source: https://github.com/tesseract-ocr/tesseract
+Language data heb, eng (tessdata_fast) — Apache License 2.0. Source: https://github.com/tesseract-ocr/tessdata_fast
+pdf.js 3.11.174 — Mozilla — Apache License 2.0. Source: https://github.com/mozilla/pdf.js
+SheetJS (xlsx) — Apache License 2.0. Source: https://sheetjs.com
